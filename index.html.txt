@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LISA | V1 CYBER OPS</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-red: #ff0000;
+            --neon-glow: 0 0 20px rgba(255, 0, 0, 0.8);
+            --font-mono: 'Anonymous Pro', monospace;
+            --glass: rgba(10, 10, 10, 0.95);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #000; color: #fff; height: 100vh; display: flex; overflow: hidden; }
+
+        /* --- PRELOADER --- */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 9999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; transition: 1s ease-in-out;
+        }
+        .loader-logo {
+            font-family: var(--font-mono); font-size: 4rem; font-weight: 900;
+            letter-spacing: 20px; color: #fff; text-shadow: var(--neon-glow);
+            margin-bottom: 20px; animation: glitch 1s infinite;
+        }
+        .load-bar-container { width: 300px; height: 4px; background: rgba(255,0,0,0.1); border-radius: 10px; overflow: hidden; }
+        .load-bar { width: 0%; height: 100%; background: var(--primary-red); box-shadow: var(--neon-glow); animation: fill-bar 3s forwards ease-in-out; }
+        .status-text { font-family: var(--font-mono); font-size: 0.8rem; margin-top: 15px; letter-spacing: 3px; color: #555; }
+
+        @keyframes fill-bar { to { width: 100%; } }
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); text-shadow: 2px 0 red, -2px 0 blue; }
+            100% { transform: translate(0); }
+        }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 320px; background: var(--glass); backdrop-filter: blur(30px);
+            border-right: 2px solid var(--primary-red); display: flex; flex-direction: column; padding: 40px 20px; z-index: 10;
+        }
+        .logo-area { font-family: var(--font-mono); font-size: 3rem; font-weight: 900; text-align: center; margin-bottom: 40px; letter-spacing: 15px; color: #fff; text-shadow: var(--neon-glow); }
+
+        .profile-container { text-align: center; margin-bottom: 40px; }
+        .cyber-logo {
+            width: 100px; height: 100px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--primary-red); border-radius: 50%; font-size: 2.5rem; color: var(--primary-red);
+            box-shadow: var(--neon-glow); animation: logo-pulse 3s infinite ease-in-out; position: relative;
+        }
+        .cyber-logo::after { content: ''; position: absolute; width: 110%; height: 110%; border: 1px dashed var(--primary-red); border-radius: 50%; animation: rotate-ring 10s linear infinite; }
+        @keyframes logo-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        @keyframes rotate-ring { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- MENU --- */
+        .nav-link {
+            text-decoration: none; color: #555; padding: 15px 20px; display: flex; align-items: center; 
+            border-radius: 12px; margin-bottom: 12px; background: rgba(255, 255, 255, 0.02); transition: 0.4s; cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255, 0, 0, 0.15); border-color: var(--primary-red); transform: translateX(15px); box-shadow: var(--neon-glow); }
+        .nav-link i { margin-right: 15px; }
+
+        .sub-menu { max-height: 0; overflow: hidden; transition: 0.5s ease; padding-left: 45px; }
+        .sub-menu.show { max-height: 350px; margin-top: 10px; }
+        .sub-link { padding: 10px 0; color: #444; font-size: 0.85rem; font-family: var(--font-mono); cursor: pointer; transition: 0.3s; }
+        .sub-link:hover { color: var(--primary-red); padding-left: 8px; }
+
+        /* --- CONTENT AREA --- */
+        .content-area { flex-grow: 1; display: flex; justify-content: center; align-items: center; padding: 20px; position: relative; }
+        .tab-content { display: none; width: 100%; max-width: 550px; text-align: center; animation: zoomIn 0.4s; }
+        .tab-content.active { display: block; }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        /* --- VIP LOGIN STYLE --- */
+        .vip-login-box { background: rgba(15,15,15,0.9); padding: 40px; border-radius: 25px; border: 1px solid var(--primary-red); box-shadow: var(--neon-glow); }
+        .vip-input { width: 100%; padding: 15px; margin-bottom: 15px; background: #000; border: 1px solid #333; color: #fff; text-align: center; border-radius: 10px; outline: none; }
+        .vip-btn { width: 100%; padding: 15px; background: var(--primary-red); color: #fff; border: none; border-radius: 10px; font-weight: 900; cursor: pointer; }
+
+        /* --- DOWNLOAD BUTTON --- */
+        .dl-card { background: rgba(15,15,15,0.8); padding: 40px; border-radius: 35px; border: 1px solid rgba(255,0,0,0.2); backdrop-filter: blur(10px); }
+        .dl-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(45deg, #700000, #ff0000); color: #fff;
+            text-decoration: none; padding: 18px 50px; border-radius: 15px;
+            font-weight: 900; font-size: 1.1rem; letter-spacing: 2px;
+            box-shadow: var(--neon-glow); transition: 0.4s;
+        }
+        .dl-btn:hover { transform: scale(1.05) translateY(-5px); }
+
+        /* --- ADMIN PANELS --- */
+        .admin-box { display: none; margin-top: 30px; padding: 20px; background: rgba(255,0,0,0.05); border-radius: 20px; border: 1px dashed var(--primary-red); }
+        .big-save-btn { width: 100%; padding: 15px; background: #fff; color: #000; border: none; border-radius: 12px; font-weight: 900; cursor: pointer; text-transform: uppercase; margin-top: 10px; }
+        #admin-logout-btn { display: none; position: fixed; bottom: 30px; right: 30px; background: #000; color: var(--primary-red); border: 2px solid var(--primary-red); padding: 10px 20px; border-radius: 50px; cursor: pointer; z-index: 1000; }
+    </style>
+</head>
+<body>
+
+    <div id="preloader">
+        <div class="loader-logo">LISA V1</div>
+        <div class="load-bar-container"><div class="load-bar"></div></div>
+        <div class="status-text">CONNECTING TO SECURE SERVER...</div>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+    <button id="admin-logout-btn" onclick="logoutAdmin()"><i class="fas fa-power-off"></i> TERMINATE</button>
+
+    <aside class="sidebar">
+        <div class="logo-area">LISA</div>
+        <div class="profile-container">
+            <div class="cyber-logo"><i class="fas fa-user-shield"></i></div>
+            <p style="font-family: var(--font-mono); letter-spacing: 2px; font-size: 0.8rem; color: #888;">OPERATOR_SYS_V1</p>
+        </div>
+
+        <nav>
+            <div class="nav-link active" onclick="showTab('home', this)"><i class="fas fa-home"></i> Home</div>
+            <div>
+                <div class="nav-link" onclick="toggleSensi()"><i class="fas fa-microchip"></i> Sensi Pack <i class="fas fa-chevron-down" style="margin-left: auto; font-size: 0.7rem;"></i></div>
+                <ul class="sub-menu" id="sensi-menu">
+                    <li><div class="sub-link" onclick="showTab('aim', this)">> AIM LOCK</div></li>
+                    <li><div class="sub-link" onclick="showTab('v1', this)">> SCRIPT V1</div></li>
+                    <li><div class="sub-link" onclick="showTab('short', this)">> SHORT CUT</div></li>
+                    <li><div class="sub-link" onclick="showTab('dom', this)">> DOMAIN</div></li>
+                </ul>
+            </div>
+            <div class="nav-link" onclick="showTab('vip', this)"><i class="fas fa-crown"></i> VIP Zone</div>
+        </nav>
+    </aside>
+
+    <main class="content-area">
+        <div id="home" class="tab-content active">
+            <div onclick="adminLogin()" style="cursor: pointer; font-size: 5.5rem; color: var(--primary-red);"><i class="fas fa-fingerprint"></i></div>
+            <h1 style="letter-spacing: 12px; margin-top: 15px;">LISA <span style="color:var(--primary-red);">V1</span></h1>
+        </div>
+
+        <div id="aim" class="tab-content">
+            <h2>AIM LOCK MODULE</h2>
+            <div class="dl-card">
+                <a href="#" id="link-aim" class="dl-btn"><i class="fas fa-download"></i> DOWNLOAD NOW</a>
+                <div class="admin-box">
+                    <input type="text" id="in-aim" placeholder="PASTE NEW LINK" style="width:100%; padding:10px; background:#000; color:#0f0; border:1px solid #333; margin-bottom:10px;">
+                    <button class="big-save-btn" onclick="save('aim')">SAVE LINK</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="v1" class="tab-content">
+            <h2>SCRIPT V1 MODULE</h2>
+            <div class="dl-card">
+                <a href="#" id="link-v1" class="dl-btn"><i class="fas fa-download"></i> DOWNLOAD NOW</a>
+                <div class="admin-box">
+                    <input type="text" id="in-v1" placeholder="PASTE NEW LINK" style="width:100%; padding:10px; background:#000; color:#0f0; border:1px solid #333; margin-bottom:10px;">
+                    <button class="big-save-btn" onclick="save('v1')">SAVE LINK</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="vip" class="tab-content">
+            <div id="vip-login-gate">
+                <div class="vip-login-box">
+                    <h2 style="margin-bottom: 20px; color: var(--primary-red);">VIP ACCESS</h2>
+                    <input type="text" id="v-user" class="vip-input" placeholder="USERNAME">
+                    <input type="password" id="v-pass" class="vip-input" placeholder="PASSWORD">
+                    <button class="vip-btn" onclick="checkVip()">LOGIN TO VIP</button>
+                </div>
+            </div>
+            <div id="vip-content" style="display:none;">
+                <h2 style="color: gold;">VIP MODULES UNLOCKED</h2>
+                <p style="margin-top:20px;">Exclusive VIP scripts and configs will appear here.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').style.opacity = '0';
+                setTimeout(() => { document.getElementById('preloader').style.display = 'none'; }, 1000);
+            }, 3500);
+        });
+
+        // Admin Credentials
+        const KEY = "LISA";
+
+        function adminLogin() {
+            if(prompt("Enter Admin Access Key:") === KEY) {
+                document.getElementById('admin-logout-btn').style.display = 'block';
+                document.querySelectorAll('.admin-box').forEach(b => b.style.display = 'block');
+                alert("ADMIN SESSION STARTED.");
+            }
+        }
+
+        function logoutAdmin() {
+            document.getElementById('admin-logout-btn').style.display = 'none';
+            document.querySelectorAll('.admin-box').forEach(b => b.style.display = 'none');
+            alert("ADMIN SESSION TERMINATED.");
+        }
+
+        // VIP Login Credentials
+        function checkVip() {
+            const user = document.getElementById('v-user').value;
+            const pass = document.getElementById('v-pass').value;
+            if(user === "ADMIN" && pass === "1234") {
+                document.getElementById('vip-login-gate').style.display = 'none';
+                document.getElementById('vip-content').style.display = 'block';
+            } else {
+                alert("ACCESS DENIED: WRONG CREDENTIALS.");
+            }
+        }
+
+        // Save Functionality (Persistent using LocalStorage)
+        function save(id) {
+            let val = document.getElementById('in-' + id).value;
+            if(val) {
+                localStorage.setItem('lisa_v1_' + id, val);
+                document.getElementById('link-' + id).href = val;
+                alert("DATABASE UPDATED SUCCESSFULLY.");
+            }
+        }
+
+        // Load Saved Links on Startup
+        window.onload = function() {
+            ['aim', 'v1', 'short', 'dom'].forEach(id => {
+                let saved = localStorage.getItem('lisa_v1_' + id);
+                if(saved) {
+                    if(document.getElementById('link-' + id)) document.getElementById('link-' + id).href = saved;
+                    if(document.getElementById('in-' + id)) document.getElementById('in-' + id).value = saved;
+                }
+            });
+        };
+
+        // Navigation
+        function toggleSensi() { document.getElementById('sensi-menu').classList.toggle('show'); }
+        function showTab(id, el) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            if(el.classList.contains('nav-link')) el.classList.add('active');
+        }
+
+        // Neural Background Animation
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let pts = [];
+        function init() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            pts = []; for(let i=0; i<70; i++) pts.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, vx:(Math.random()-0.5)*0.5, vy:(Math.random()-0.5)*0.5});
+        }
+        function draw() {
+            ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "rgba(255,0,0,0.4)";
+            pts.forEach((p,i) => {
+                p.x += p.vx; p.y += p.vy;
+                if(p.x<0 || p.x>canvas.width) p.vx*=-1; if(p.y<0 || p.y>canvas.height) p.vy*=-1;
+                ctx.beginPath(); ctx.arc(p.x,p.y,1.5,0,Math.PI*2); ctx.fill();
+                for(let j=i+1; j<pts.length; j++){
+                    let d = Math.hypot(p.x-pts[j].x, p.y-pts[j].y);
+                    if(d<150){ ctx.strokeStyle=`rgba(255,0,0,${1-d/150})`; ctx.lineWidth=0.5; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke(); }
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+        window.addEventListener('resize', init); init(); draw();
+    </script>
+</body>
+</html>
